@@ -1,7 +1,9 @@
 <script lang="ts">
   import type { ModalProps } from './types';
+  import { getMessages } from './internal/messages';
 
-  let { title, open = $bindable(false), closeLabel = 'Close', returnFocus, children }: ModalProps = $props();
+  let { title, open = $bindable(false), closeLabel, locale, returnFocus, children }: ModalProps = $props();
+  let closeText = $derived(closeLabel ?? getMessages(locale).close);
   const titleId = $props.id();
   let dialog: HTMLDialogElement;
 
@@ -21,7 +23,7 @@
 <dialog bind:this={dialog} aria-labelledby={titleId} onclose={handleClose}>
   <div class="heading">
     <h2 id={titleId}>{title}</h2>
-    <button type="button" onclick={() => (open = false)}>{closeLabel}</button>
+    <button type="button" onclick={() => (open = false)}>{closeText}</button>
   </div>
   {@render children()}
 </dialog>

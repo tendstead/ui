@@ -53,9 +53,20 @@ const serviceLinks = [
 
 Pass `serviceLinks` to the shell. Empty is the default, with no placeholder section. Services appear in the sidebar and complete mobile menu, never primary tabs. The shell does no discovery, probing, credential sharing or server communication. Visible/permitted flags only control presentation: each destination server must authorize access. Unsafe obvious non-navigation protocols are omitted. App configuration and contextual handoff/return paths remain app responsibilities.
 
+## Language
+
+Pass your app's active language as `locale` to `AppShell` and `Modal`. The
+package translates its own labels in English and German, including accessible
+names. German locale tags such as `de-DE` select German. An omitted or
+unsupported locale falls back to English. Labels update when the prop changes.
+Translate app-supplied values such as page titles, navigation items and modal
+titles through your app's own translation code.
+
 ## Modal
 
 Use `Modal` for a titled overlay. Bind `open` to show or dismiss it from your app and receive updates when the user presses Escape or uses the close button. The browser makes the background inert and returns focus to the previously focused element. Pass `returnFocus` to specify a target, including when a pointer interaction opens the modal without focusing its trigger.
+
+By default the close button follows `locale`. Pass `closeLabel` to supply a custom label.
 
 ```svelte
 <script lang="ts">

@@ -27,6 +27,14 @@ the release workflow, including npm trusted publishing.
 
 Run `npm ci`, then `npm run dev`. The package watcher writes built exports and Vite reloads the consuming demo. For a change, add a test for the observable break first; run `npm run verify` before review. `test:consumer` packs the real package and installs it into a fresh temporary directory, builds a standalone app, and SSR-renders it without browser globals. It requires npm registry/cache access and removes its fixture afterward.
 
+## Shared component translations
+
+Put all library-owned user-facing text in `src/lib/internal/messages.ts`,
+including accessible names and descriptions. Add English and German entries
+with the same key and read them through `getMessages(locale)`. The type check
+enforces matching catalog keys. For new translated controls, test the rendered
+label or accessible name in the demo's browser suite.
+
 ## Canonical screenshots
 
 Playwright and its image must both remain **1.64.1**. Screenshot references use Chromium on `mcr.microsoft.com/playwright:v1.64.1-noble`, deterministic system fonts, en-US locale, Europe/Berlin timezone, reduced motion and fixed data. No external media is loaded. Do not update references on the host or from Firefox/WebKit. The focused 18-image matrix covers both apps, light/dark, long labels, services/account present/absent, zero badges, open drawers, short-height mobile, form content, and the desktop breakpoint. Behavior tests cover all specified viewports plus 767/768/769 px and 393x430 short mobile.
