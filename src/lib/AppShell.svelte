@@ -6,7 +6,9 @@
   import NavigationList from './internal/NavigationList.svelte';
   import DestinationLink from './internal/DestinationLink.svelte';
   import Action from './internal/Action.svelte';
-  let { brand, appLabel, pageTitle, pathname, destinations, groups=[], mobilePrimaryIds=[], primaryAction, serviceLinks=[], onNavigate, children, pageActions, account }:AppShellProps=$props();
+  import { getMessages } from './internal/messages';
+  let { brand, appLabel, pageTitle, pathname, destinations, groups=[], mobilePrimaryIds=[], primaryAction, serviceLinks=[], onNavigate, children, pageActions, account, locale }:AppShellProps=$props();
+  let messages=$derived(getMessages(locale));
   const uid=$props.id();
   const {elements:{trigger,overlay,content,title,description,close},states:{open}}=createDialog({portal:null});
   let available=$derived(availableDestinations(destinations));
@@ -50,8 +52,8 @@
 {/snippet}
 {#snippet servicesBlock()}
   {#if services.length}
-    <nav class="ts-services" aria-label="Connected services">
-      <h2 class="ts-section-label">Connected services</h2>
+    <nav class="ts-services" aria-label={messages.connectedServices}>
+      <h2 class="ts-section-label">{messages.connectedServices}</h2>
       {#each services as service (service.id)}
         <a class="ts-nav-link" href={service.href}>
           {#if service.icon}<service.icon size={21} aria-hidden="true"/>{/if}
@@ -64,14 +66,14 @@
 
 <div class="ts-shell" style:--ts-mobile-space={`${barHeight+24}px`}>
   <div class="ts-shell-background" data-shell-background inert={$open}>
-    <a class="ts-skip" href={`#${uid}-content`}>Skip to content</a>
+    <a class="ts-skip" href={`#${uid}-content`}>{messages.skipToContent}</a>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (The named overflow region must support native keyboard scrolling.) -->
-    <aside class="ts-sidebar" aria-label="Application sidebar" tabindex="0">
+    <aside class="ts-sidebar" aria-label={messages.applicationSidebar} tabindex="0">
       {@render brandBlock()}
-      <nav class="ts-main-nav" aria-label="Main navigation"><NavigationList destinations={available} {groups} activeId={active?.id} onclick={navigate}/></nav>
+      <nav class="ts-main-nav" aria-label={messages.mainNavigation}><NavigationList destinations={available} {groups} activeId={active?.id} onclick={navigate}/></nav>
       {@render servicesBlock()}
       {#if account && !$open}<div class="ts-account">{@render account()}</div>{/if}
-      <p class="ts-sidebar-note">A little more in order.</p>
+      <p class="ts-sidebar-note">{messages.sidebarNote}</p>
     </aside>
     <div class="ts-workspace">
       <header class="ts-header">
@@ -80,23 +82,23 @@
       </header>
       <main id={`${uid}-content`} class="ts-page-content" tabindex="-1">{@render children()}</main>
     </div>
-    <nav class="ts-mobile-bar" bind:this={mobileBar} aria-label="Mobile navigation">
+    <nav class="ts-mobile-bar" bind:this={mobileBar} aria-label={messages.mobileNavigation}>
       {#each mobile as destination,index (destination.id)}
         {#if primaryAction && index===Math.ceil(mobile.length/2)}<Action action={primaryAction} mobile/>{/if}
         <DestinationLink {destination} active={active?.id===destination.id} onclick={navigate}/>
       {/each}
       {#if primaryAction && mobile.length<2}<Action action={primaryAction} mobile/>{/if}
       <button class="ts-menu-trigger" {...$trigger} use:trigger>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>{messages.menu}</span>
       </button>
     </nav>
   </div>
   {#if $open}
     <div class="ts-overlay" data-drawer-overlay {...$overlay} use:overlay></div>
     <div class="ts-drawer" {...$content} use:content use:recoverDetachedFocus>
-      <div class="ts-drawer-heading"><h2 {...$title} use:title>All destinations</h2><button class="ts-icon-button" aria-label="Close menu" {...$close} use:close>✕</button></div>
+      <div class="ts-drawer-heading"><h2 {...$title} use:title>{messages.allDestinations}</h2><button class="ts-icon-button" aria-label={messages.closeMenu} {...$close} use:close>✕</button></div>
       <p class="ts-drawer-description" {...$description} use:description>{brand} · {appLabel}</p>
-      <nav class="ts-drawer-nav" aria-label="All navigation"><NavigationList destinations={available} {groups} activeId={active?.id} onclick={navigate}/></nav>
+      <nav class="ts-drawer-nav" aria-label={messages.allNavigation}><NavigationList destinations={available} {groups} activeId={active?.id} onclick={navigate}/></nav>
       {@render servicesBlock()}
       {#if account}<div class="ts-account">{@render account()}</div>{/if}
     </div>
