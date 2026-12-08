@@ -2,6 +2,18 @@
 
 Svelte 5 / TypeScript shell for independent Tendstead tools. This is a working package and synthetic demo, with no backend, authentication, or live downloads. Licensed under the [MIT License](LICENSE).
 
+## Screenshots
+
+| App shell | Modal |
+| --- | --- |
+| [![Desktop Tendstead shell with sidebar navigation and a sample receipt overview](docs/screenshots/app-shell.png)](docs/screenshots/app-shell.png) | [![Modal showing a sample list and a close button over a dimmed app shell](docs/screenshots/modal.png)](docs/screenshots/modal.png) |
+
+| Form controls in light mode | Validation in dark mode |
+| --- | --- |
+| [![A filled form with a text field, textarea, select, checkbox, and action buttons](docs/screenshots/form-controls.png)](docs/screenshots/form-controls.png) | [![A dark form with an invalid name field and a visible error message](docs/screenshots/form-validation-dark.png)](docs/screenshots/form-validation-dark.png) |
+
+## Run the demo
+
 ```sh
 npm ci
 npm run dev                 # http://localhost:5173; watches package + demo
