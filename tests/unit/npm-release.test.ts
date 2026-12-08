@@ -37,6 +37,39 @@ describe('npm publication', () => {
     });
     expect(published).toBe(true);
   });
+  it('waits for npm to expose the published version without publishing again', async () => {
+    let publishes = 0;
+    let reads = 0;
+    const waits: number[] = [];
+    await ensureNpmPublished({ version: '0.1.1', tarball, tarballPath: '/verified.tgz',
+      readVersion: async () => ++reads === 4 ? { dist: { integrity } } : null,
+      publish: () => { publishes++; },
+      pause: async (delay: number) => { waits.push(delay); },
+    });
+    expect(publishes).toBe(1);
+    expect(waits).toEqual([2000, 4000]);
+  });
+  it('stops polling when a published version never becomes visible', async () => {
+    let publishes = 0;
+    const waits: number[] = [];
+    await expect(ensureNpmPublished({ version: '0.1.1', tarball, tarballPath: '/verified.tgz',
+      readVersion: async () => null,
+      publish: () => { publishes++; },
+      pause: async (delay: number) => { waits.push(delay); },
+    })).rejects.toThrow('not visible');
+    expect(publishes).toBe(1);
+    expect(waits).toEqual([2000, 4000, 8000, 16000]);
+  });
+  it('fails immediately when a visible version has a different integrity', async () => {
+    let published = false;
+    const waits: number[] = [];
+    await expect(ensureNpmPublished({ version: '0.1.1', tarball, tarballPath: '/verified.tgz',
+      readVersion: async () => published ? { dist: { integrity: 'different' } } : null,
+      publish: () => { published = true; },
+      pause: async (delay: number) => { waits.push(delay); },
+    })).rejects.toThrow('different package');
+    expect(waits).toEqual([]);
+  });
   it('does not interpret a registry outage as permission to publish', async () => {
     let published = false;
     await expect(ensureNpmPublished({ version: '0.1.1', tarball, tarballPath: '/unused',

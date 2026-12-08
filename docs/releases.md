@@ -98,10 +98,11 @@ from the draft's recorded integrity. Missing or multiple ambiguous draft states
 need investigation rather than guessing a new version.
 
 If npm already contains the version, the publisher skips uploading only when
-npm's integrity matches the verified tarball. A version containing different
-bytes fails; it is never overwritten. Registry errors fail the release rather
-than being interpreted as an absent version. The GitHub release becomes public
-only after npm publication and integrity verification succeed.
+npm's integrity matches the verified tarball. If the version is briefly absent
+after a successful upload, the publisher polls npm for visibility with up to
+30 seconds of backoff. An integrity mismatch or registry error fails the release.
+The GitHub release becomes public only after npm publication and integrity
+verification succeed.
 
 Run Release package manually on `main` to recover a failure. Do not manually
 publish or delete the temporary draft; it records pending publication state.
