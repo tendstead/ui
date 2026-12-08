@@ -53,6 +53,67 @@ const serviceLinks = [
 
 Pass `serviceLinks` to the shell. Empty is the default, with no placeholder section. Services appear in the sidebar and complete mobile menu, never primary tabs. The shell does no discovery, probing, credential sharing or server communication. Visible/permitted flags only control presentation: each destination server must authorize access. Unsafe obvious non-navigation protocols are omitted. App configuration and contextual handoff/return paths remain app responsibilities.
 
+## Form controls
+
+Import `@tendstead/ui/theme.css` to use these classes on native HTML elements.
+They follow the nearest `data-theme` and also work outside `AppShell`.
+
+| Class | Use |
+| --- | --- |
+| `ts-button` | Primary button or link styled as an action |
+| `ts-button ts-button--secondary` | Secondary action |
+| `ts-button ts-button--danger` | Destructive action |
+| `ts-input` | Text-like inputs and textareas |
+| `ts-select` | Native selects |
+| `ts-checkbox` | Native checkboxes |
+| `ts-checkbox-label` | Wrap a checkbox and its label in a single clickable row |
+
+```html
+<button type="submit" class="ts-button">Save</button>
+<label for="name">Name</label>
+<input id="name" name="name" class="ts-input" required />
+<label class="ts-checkbox-label">
+  <input type="checkbox" name="reminder" class="ts-checkbox" />
+  Send a reminder
+</label>
+```
+
+Set `type`, `disabled`, `required`, labels, and event handlers as you would
+for any native control. Use the app's translation catalog for form labels.
+Open the demo at `/?controls-demo` or `/?controls-demo&theme=dark`.
+
+### Form layout and feedback
+
+Use `ts-form` to space the form's sections and `ts-field` to group a label,
+control, and optional feedback. Use `ts-form-actions` for a row of actions that
+wraps on narrow screens.
+
+```html
+<form class="ts-form">
+  <div class="ts-field">
+    <label class="ts-field-label" for="email">Email</label>
+    <input
+      class="ts-input"
+      type="email"
+      id="email"
+      name="email"
+      required
+      aria-invalid="true"
+      aria-describedby="email-help email-error"
+    />
+    <p class="ts-field-help" id="email-help">Use your work email.</p>
+    <p class="ts-field-error" id="email-error">Enter a valid email address.</p>
+  </div>
+  <div class="ts-form-actions">
+    <button class="ts-button" type="submit">Save</button>
+  </div>
+</form>
+```
+
+Decide when to validate in the app. When displaying an error, set
+`aria-invalid="true"` on the control and include the error's ID in
+`aria-describedby`. Remove both when the error clears, keeping any help-text ID.
+
 ## Language
 
 Pass your app's active language as `locale` to `AppShell` and `Modal`. The
