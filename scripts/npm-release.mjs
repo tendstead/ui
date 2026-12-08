@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 export const stableVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 export function compareVersions(a, b) {
@@ -36,6 +37,7 @@ export function npmPublishEnvironment(sourceSha, environment = process.env) {
 }
 export async function ensureNpmPublished({ version, tarball, tarballPath,
   readVersion = () => readRegistry(`/${version}`),
+  pause = sleep,
   publish = path => execFileSync('npm', ['publish', path, '--access', 'public', '--ignore-scripts', '--registry', 'https://registry.npmjs.org/'], {
     stdio: 'inherit', env: npmPublishEnvironment(process.env.RELEASE_SHA),
   }),
@@ -46,8 +48,15 @@ export async function ensureNpmPublished({ version, tarball, tarballPath,
   if (existing === null) {
     await publish(tarballPath);
     existing = await readVersion();
+    // npm may return 404 briefly after accepting the tarball.
+    for (const delay of [2000, 4000, 8000, 16000]) {
+      if (existing !== null) break;
+      await pause(delay);
+      existing = await readVersion();
+    }
   }
+  if (existing === null) throw new Error(`${version} is not visible in npm after publication. Refusing to complete the GitHub release.`);
   if (existing?.dist?.integrity !== integrity) {
-    throw new Error(`${version} has a different package in npm, or publication is not visible yet. Refusing to complete the GitHub release.`);
+    throw new Error(`${version} has a different package in npm. Refusing to complete the GitHub release.`);
   }
 }
