@@ -1,5 +1,10 @@
 # Contributing
 
+With Node and npm, run `make deps` for a locked install, `make fmt` to format
+sources and `make check-local` for package generation, Svelte checks and
+single-worker unit tests. Run `make check` with Docker Compose for the full
+verification suite including browser, consumer and visual tests.
+
 ## Pull requests and issues
 
 Use the PR template to describe the change, validation, release impact, and
