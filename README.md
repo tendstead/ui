@@ -190,3 +190,26 @@ npm run verify            # all above, plus package/demo build
 Install browser binaries with `npx playwright install --with-deps` for host behavior runs. Use the canonical container for screenshot comparisons. CI runs the same full verification and retains HTML reports, traces, screenshot actual/diff files, and references. Initial automated baselines are provisional pending human design review. Automated accessibility and browser checks do not replace real phone, safe-area, touch or software-keyboard testing. See [CONTRIBUTING.md](CONTRIBUTING.md) for manual acceptance and baseline review.
 
 Configuration may change while a drawer is open. When an app removes a focused navigation destination or account snippet, focus recovers inside the dialog; the standard modal close still returns focus to Menu.
+
+## Application preferences and translations
+
+Create one preferences store per application and give it a stable storage key.
+PreferenceControls initializes it on mount, follows browser defaults until an
+explicit choice, and updates the document language and theme. Without storage,
+choices still work for the current page. For a custom control call initialize
+on mount. Pass the same locale to AppShell and Modal.
+
+```svelte
+<script lang="ts">
+  import { PreferenceControls, createPreferences, messages, translations } from '@tendstead/ui';
+  const preferences = createPreferences('example');
+  const copy = translations({ en: { title: 'Garden' }, de: { title: 'Garten' } });
+</script>
+<PreferenceControls {preferences} />
+<h1>{copy($preferences.locale).title}</h1>
+<button>{messages($preferences.locale).save}</button>
+```
+
+Keep application vocabulary in its own catalogs. Shared controls and common
+actions use messages(locale). Both support German regional tags and fall back
+to English for unsupported locales.
