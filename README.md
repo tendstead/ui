@@ -12,6 +12,10 @@ Svelte 5 / TypeScript shell for independent Tendstead tools. This is a working p
 | --- | --- |
 | [![A filled form with a text field, textarea, select, checkbox, and action buttons](docs/screenshots/form-controls.png)](docs/screenshots/form-controls.png) | [![A dark form with an invalid name field and a visible error message](docs/screenshots/form-validation-dark.png)](docs/screenshots/form-validation-dark.png) |
 
+## Upgrading
+
+AppShell now uses Svelte attachments. If your app uses Svelte 5.20–5.31, upgrade to Svelte 5.32 or later in the 5.x series before updating this package. The component props are unchanged.
+
 ## Run the demo
 
 ```sh
@@ -21,7 +25,7 @@ npm run build               # dist package + demo-dist static demo
 npm run preview             # built demo, port 4173 by default
 ```
 
-Development and CI use Node 26.13.1 (Active LTS) and require Svelte >=5.20. The demo consumes the package's built exports, as an independent app would. Source changes rebuild `dist` in dev mode. Demo links update history; Back/Forward work. Try `/?app=downloader` or `/?theme=dark&long=1&services=1&account=1`. `route=/receipts/review/42`, `controls=1`, `admin=1`, and `denied=1` provide deterministic fixtures. Add `accountForm=1&account=1` to exercise consumer account labels and explicit input IDs. Expand Demo configuration for reactive controls. Receipt Menu includes Collections and Statistics under Explore, a zero-badge Review queue, and optional Administration (`admin=1` or its fixture control). Connected-service examples are synthetic Shopping list (receipts) and Media library (downloader) links supplied by the demo, with no package-owned catalog. All sample data and actions stay local.
+Development and CI use Node 26.15.1 (Active LTS) and require Svelte >=5.32. The demo consumes the package's built exports, as an independent app would. Source changes rebuild `dist` in dev mode. Demo links update history; Back/Forward work. Try `/?app=downloader` or `/?theme=dark&long=1&services=1&account=1`. `route=/receipts/review/42`, `controls=1`, `admin=1`, and `denied=1` provide deterministic fixtures. Add `accountForm=1&account=1` to exercise consumer account labels and explicit input IDs. Expand Demo configuration for reactive controls. Receipt Menu includes Collections and Statistics under Explore, a zero-badge Review queue, and optional Administration (`admin=1` or its fixture control). Connected-service examples are synthetic Shopping list (receipts) and Media library (downloader) links supplied by the demo, with no package-owned catalog. All sample data and actions stay local.
 
 ## Use in an app
 
@@ -190,3 +194,26 @@ npm run verify            # all above, plus package/demo build
 Install browser binaries with `npx playwright install --with-deps` for host behavior runs. Use the canonical container for screenshot comparisons. CI runs the same full verification and retains HTML reports, traces, screenshot actual/diff files, and references. Initial automated baselines are provisional pending human design review. Automated accessibility and browser checks do not replace real phone, safe-area, touch or software-keyboard testing. See [CONTRIBUTING.md](CONTRIBUTING.md) for manual acceptance and baseline review.
 
 Configuration may change while a drawer is open. When an app removes a focused navigation destination or account snippet, focus recovers inside the dialog; the standard modal close still returns focus to Menu.
+
+## Application preferences and translations
+
+Create one preferences store per application and give it a stable storage key.
+PreferenceControls initializes it on mount, follows browser defaults until an
+explicit choice, and updates the document language and theme. Without storage,
+choices still work for the current page. For a custom control call initialize
+on mount. Pass the same locale to AppShell and Modal.
+
+```svelte
+<script lang="ts">
+  import { PreferenceControls, createPreferences, messages, translations } from '@tendstead/ui';
+  const preferences = createPreferences('example');
+  const copy = translations({ en: { title: 'Garden' }, de: { title: 'Garten' } });
+</script>
+<PreferenceControls {preferences} />
+<h1>{copy($preferences.locale).title}</h1>
+<button>{messages($preferences.locale).save}</button>
+```
+
+Keep application vocabulary in its own catalogs. Shared controls and common
+actions use messages(locale). Both support German regional tags and fall back
+to English for unsupported locales.

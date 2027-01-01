@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
+  import { fromAction } from 'svelte/attachments';
   import { createDialog } from '@melt-ui/svelte';
   import type { AppShellProps, Destination } from './types';
   import { activeDestination, availableDestinations, mobileDestinations, safeHref, shouldHandleNavigation } from './navigation';
@@ -34,7 +35,7 @@
       }
     });
     observer.observe(node,{childList:true,subtree:true});
-    return {destroy(){ observer.disconnect();node.removeEventListener('focusin',remember); }};
+    return ()=>{ observer.disconnect();node.removeEventListener('focusin',remember); };
   }
   onMount(()=>{
     const desktop=window.matchMedia('(min-width: 768px)');
@@ -88,16 +89,16 @@
         <DestinationLink {destination} active={active?.id===destination.id} onclick={navigate}/>
       {/each}
       {#if primaryAction && mobile.length<2}<Action action={primaryAction} mobile/>{/if}
-      <button class="ts-menu-trigger" {...$trigger} use:trigger>
+      <button class="ts-menu-trigger" {...$trigger} {@attach fromAction(trigger, () => undefined)}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>{messages.menu}</span>
       </button>
     </nav>
   </div>
   {#if $open}
-    <div class="ts-overlay" data-drawer-overlay {...$overlay} use:overlay></div>
-    <div class="ts-drawer" {...$content} use:content use:recoverDetachedFocus>
-      <div class="ts-drawer-heading"><h2 {...$title} use:title>{messages.allDestinations}</h2><button class="ts-icon-button" aria-label={messages.closeMenu} {...$close} use:close>✕</button></div>
-      <p class="ts-drawer-description" {...$description} use:description>{brand} · {appLabel}</p>
+    <div class="ts-overlay" data-drawer-overlay {...$overlay} {@attach fromAction(overlay)}></div>
+    <div class="ts-drawer" {...$content} {@attach fromAction(content)} {@attach recoverDetachedFocus}>
+      <div class="ts-drawer-heading"><h2 {...$title} {@attach fromAction(title)}>{messages.allDestinations}</h2><button class="ts-icon-button" aria-label={messages.closeMenu} {...$close} {@attach fromAction(close, () => undefined)}>✕</button></div>
+      <p class="ts-drawer-description" {...$description} {@attach fromAction(description)}>{brand} · {appLabel}</p>
       <nav class="ts-drawer-nav" aria-label={messages.allNavigation}><NavigationList destinations={available} {groups} activeId={active?.id} onclick={navigate}/></nav>
       {@render servicesBlock()}
       {#if account}<div class="ts-account">{@render account()}</div>{/if}
