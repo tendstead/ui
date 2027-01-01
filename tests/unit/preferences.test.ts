@@ -16,6 +16,15 @@ it('uses regional locales and the shared English fallback without browser global
   p.setLocale('de');
   expect(get(createPreferences('two')).locale).toBe('en');
 });
+it('keeps preferences in memory when Node exposes storage without a window', () => {
+  const setItem = vi.fn();
+  vi.stubGlobal('localStorage', { setItem });
+  const p = createPreferences('server');
+  p.setLocale('de');
+  p.setTheme('dark');
+  expect(get(p)).toEqual({ locale: 'de', theme: 'dark' });
+  expect(setItem).not.toHaveBeenCalled();
+});
 it('detects preferences, persists explicit choices per app and tolerates blocked storage', () => {
   const data = new Map();
   vi.stubGlobal('localStorage', {

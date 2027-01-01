@@ -64,6 +64,7 @@ export function createPreferences(namespace: string): Preferences {
     }
   }
   function persist(key: string, value: string) {
+    if (typeof window === 'undefined') return;
     try {
       localStorage.setItem(namespace + '.' + key, value);
     } catch {

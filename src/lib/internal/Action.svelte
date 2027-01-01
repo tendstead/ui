@@ -8,7 +8,7 @@
   <span>{action.label}</span>
 {/snippet}
 {#if action.href && safeHref(action.href)}
-  <a class:ts-mobile-action={mobile} class="ts-action" href={action.href}>{@render label()}</a>
+  <a class={['ts-action', { 'ts-mobile-action': mobile }]} href={action.href}>{@render label()}</a>
 {:else if !action.href}
-  <button class:ts-mobile-action={mobile} class="ts-action" type="button" onclick={action.onclick}>{@render label()}</button>
+  <button class={['ts-action', { 'ts-mobile-action': mobile }]} type="button" onclick={action.onclick}>{@render label()}</button>
 {/if}
